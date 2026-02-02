@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripThread - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .device-screen {
+            width: 100%;
+            height: 100%;
+            background: #f5f5f7;
+            border-radius: 30px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            height: 44px;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-bar .time {
+            font-size: 16px;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .header .icon {
+            font-size: 24px;
+        }
+
+        /* Feed Styles */
+        .thread-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .thread-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .thread-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .thread-user {
+            flex: 1;
+        }
+
+        .thread-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .thread-location {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+
+        .thread-location::before {
+            content: "📍 ";
+        }
+
+        .thread-content {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .thread-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            background: #e8f4f8;
+            color: #0066cc;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .thread-actions {
+            display: flex;
+            gap: 20px;
+            color: #666;
+        }
+
+        .thread-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .thread-action:hover {
+            color: #667eea;
+        }
+
+        /* Video Feed */
+        .video-card {
+            background: white;
+            margin-bottom: 15px;
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 50px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .video-thumbnail::after {
+            content: "▶";
+            background: rgba(0,0,0,0.5);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .video-info {
+            padding: 15px;
+        }
+
+        .video-user {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .video-caption {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Destinations */
+        .destination-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .destination-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 60px;
+        }
+
+        .destination-info {
+            padding: 15px;
+        }
+
+        .destination-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .destination-type {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .destination-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* Profile */
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-bio {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .profile-stats {
+            background: white;
+            display: flex;
+            padding: 15px;
+            justify-content: space-around;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .profile-stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .profile-badges {
+            padding: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* Create Post */
+        .create-post-container {
+            padding: 20px;
+        }
+
+        .create-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 15px;
+            min-height: 120px;
+        }
+
+        .create-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .create-option {
+            flex: 1;
+            padding: 12px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .create-option:hover {
+            background: #e0e0e0;
+        }
+
+        .create-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            background: white;
+            height: 80px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            flex: 1;
+            padding: 8px 0;
+        }
+
+        .tab-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .tab-label {
+            font-size: 10px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .tab.active .tab-label {
+            color: #667eea;
+        }
+
+        .tab.active .tab-icon {
+            color: #667eea;
+        }
+
+        /* Preview label */
+        .preview-label {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1000;
+        }
+
+        .device-wrapper {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-label">📱 TripThread Preview - Interactive Demo</div>
+
+    <div class="device-wrapper">
+        <div class="device-frame">
+            <div class="device-screen">
+                <!-- Status Bar -->
+                <div class="status-bar">
+                    <span class="time">12:27</span>
+                    <span>📶 🔋</span>
+                </div>
+
+                <!-- Feed Content -->
+                <div id="feed" class="content active">
+                    <div class="header">
+                        <h1>Threads</h1>
+                        <span class="icon">✏️</span>
+                    </div>
+
+                    <div class="thread-card">
+                        <div class="thread-header">
+                            <div class="thread-avatar">J</div>
+                            <div class="thread-user">
+                                <div class="thread-name">Jessica Chen</div>
+                                <div class="thread-location">Punta Cana, DR</div>
+                            </div>
+                        </div>
+                        <div class="thread-content">Anyone staying at Hard Rock Resort this week? Planning a beach volleyball game on Wednesday! 🏐</div>
+                        <div class="thread-tags">
+                            <span class="tag">#beach</span>
+                            <span class="tag">#puntacana</span>
+                            <span class="tag">#activities</span>
+                        </div>
+                        <div class="thread-actions">
+                            <span class="thread-action">❤️ 23</span>
+                            <span class="thread-action">💬 8</span>
+                            <span class="thread-action">🔗 Share</span>
+                        </div>
+                    </div>
+
+                    <div class="thread-card">
+                        <div class="thread-header">
+                            <div class="thread-avatar" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">M</div>
+                            <div class="thread-user">
+                                <div class="thread-name">Mike Thompson</div>
+                                <div class="thread-location">Bali, Indonesia</div>
+                            </div>
+                        </div>
+                        <div class="thread-content">Just arrived in Ubud! Looking for recommendations for the best local food spots. What's a must-try dish? 🍜</div>
+                        <div class="thread-tags">
+                            <span class="tag">#food</span>
+                            <span class="tag">#bali</span>
+                            <span class="tag">#recommendations</span>
+                        </div>
+                        <div class="thread-actions">
+                            <span class="thread-action">❤️ 45</span>
+                            <span class="thread-action">💬 32</span>
+                            <span class="thread-action">🔗 Share</span>
+                        </div>
+                    </div>
+
+                    <div class="thread-card">
+                        <div class="thread-header">
+                            <div class="thread-avatar" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">A</div>
+                            <div class="thread-user">
+                                <div class="thread-name">Alex Rodriguez</div>
+                                <div class="thread-location">Cancun, Mexico</div>
+                            </div>
+                        </div>
+                        <div class="thread-content">Going on a snorkeling tour to Cozumel tomorrow. Anyone want to join? The guide said we can swim with sea turtles! 🐢</div>
+                        <div class="thread-tags">
+                            <span class="tag">#snorkeling</span>
+                            <span class="tag">#cancun</span>
+                            <span class="tag">#tours</span>
+                        </div>
+                        <div class="thread-actions">
+                            <span class="thread-action">❤️ 18</span>
+                            <span class="thread-action">💬 12</span>
+                            <span class="thread-action">🔗 Share</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Feed Content -->
+                <div id="videos" class="content">
+                    <div class="header">
+                        <h1>Videos</h1>
+                        <span class="icon">📹</span>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-thumbnail" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                        <div class="video-info">
+                            <div class="video-user">Emma Wilson</div>
+                            <div class="video-caption">Sunset at Santorini 🌅 Absolutely breathtaking!</div>
+                            <div class="thread-tags" style="margin-top: 8px;">
+                                <span class="tag">#santorini</span>
+                                <span class="tag">#sunset</span>
+                            </div>
+                            <div class="thread-actions" style="margin-top: 10px;">
+                                <span class="thread-action">❤️ 156</span>
+                                <span class="thread-action">💬 24</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-thumbnail" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                        <div class="video-info">
+                            <div class="video-user">David Kim</div>
+                            <div class="video-caption">Surfing in Hawaii! 🏄‍♂️ Caught this wave on my second try</div>
+                            <div class="thread-tags" style="margin-top: 8px;">
+                                <span class="tag">#hawaii</span>
+                                <span class="tag">#surfing</span>
+                            </div>
+                            <div class="thread-actions" style="margin-top: 10px;">
+                                <span class="thread-action">❤️ 89</span>
+                                <span class="thread-action">💬 15</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-thumbnail" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                        <div class="video-info">
+                            <div class="video-user">Sarah Johnson</div>
+                            <div class="video-caption">Local market in Tokyo! 🇯🇵 The food here is amazing</div>
+                            <div class="thread-tags" style="margin-top: 8px;">
+                                <span class="tag">#tokyo</span>
+                                <span class="tag">#food</span>
+                            </div>
+                            <div class="thread-actions" style="margin-top: 10px;">
+                                <span class="thread-action">❤️ 234</span>
+                                <span class="thread-action">💬 48</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Destinations Content -->
+                <div id="destinations" class="content">
+                    <div class="header">
+                        <h1>Discover</h1>
+                        <span class="icon">🔍</span>
+                    </div>
+
+                    <div class="destination-card">
+                        <div class="destination-image">🏖️</div>
+                        <div class="destination-info">
+                            <div class="destination-name">Hard Rock Resort</div>
+                            <div class="destination-type">Resort • Punta Cana, DR</div>
+                            <div class="destination-stats">
+                                <span>👥 234 travelers</span>
+                                <span>📝 56 threads</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="destination-card">
+                        <div class="destination-image" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🏝️</div>
+                        <div class="destination-info">
+                            <div class="destination-name">Bali Paradise Hotel</div>
+                            <div class="destination-type">Hotel • Ubud, Indonesia</div>
+                            <div class="destination-stats">
+                                <span>👥 189 travelers</span>
+                                <span>📝 42 threads</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="destination-card">
+                        <div class="destination-image" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">🚢</div>
+                        <div class="destination-info">
+                            <div class="destination-name">Caribbean Dream Cruise</div>
+                            <div class="destination-type">Cruise • Multiple Ports</div>
+                            <div class="destination-stats">
+                                <span>👥 456 travelers</span>
+                                <span>📝 89 threads</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Post Content -->
+                <div id="create" class="content">
+                    <div class="header">
+                        <h1>New Thread</h1>
+                        <span class="icon">✖️</span>
+                    </div>
+
+                    <div class="create-post-container">
+                        <textarea class="create-input" placeholder="What's happening at your destination?"></textarea>
+
+                        <div class="create-options">
+                            <div class="create-option">📷 Photo</div>
+                            <div class="create-option">📹 Video</div>
+                            <div class="create-option">📍 Location</div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <div style="font-weight: 600; margin-bottom: 10px;">Add destination</div>
+                            <input type="text" placeholder="Where are you?" style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 10px; font-size: 15px;">
+                        </div>
+
+                        <button class="create-button">Post Thread</button>
+                    </div>
+                </div>
+
+                <!-- Profile Content -->
+                <div id="profile" class="content">
+                    <div class="profile-header">
+                        <div class="profile-avatar">🧑</div>
+                        <div class="profile-name">Matthew</div>
+                        <div class="profile-bio">Traveler • Developer • Adventure seeker 🌍</div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="profile-stat-number">1,247</div>
+                            <div class="profile-stat-label">Followers</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-number">892</div>
+                            <div class="profile-stat-label">Following</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-number">45</div>
+                            <div class="profile-stat-label">Threads</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-badges">
+                        <div style="font-weight: 600; margin-bottom: 12px;">Travel Badges</div>
+                        <span class="badge">🌎 World Explorer</span>
+                        <span class="badge">✈️ 10+ Destinations</span>
+                        <span class="badge">📸 Video Star</span>
+                        <span class="badge">💬 Top Contributor</span>
+                        <span class="badge">🏖️ Beach Lover</span>
+                    </div>
+
+                    <div class="thread-card" style="margin: 15px;">
+                        <div class="thread-content">Just landed in Tokyo! Anyone want to explore the city together tomorrow? 🇯🇵</div>
+                        <div class="thread-tags">
+                            <span class="tag">#tokyo</span>
+                            <span class="tag">#meetup</span>
+                        </div>
+                        <div class="thread-actions">
+                            <span class="thread-action">❤️ 34</span>
+                            <span class="thread-action">💬 12</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Bar -->
+                <div class="tab-bar">
+                    <div class="tab active" onclick="switchTab('feed')">
+                        <div class="tab-icon">💬</div>
+                        <div class="tab-label">Threads</div>
+                    </div>
+                    <div class="tab" onclick="switchTab('videos')">
+                        <div class="tab-icon">📹</div>
+                        <div class="tab-label">Videos</div>
+                    </div>
+                    <div class="tab" onclick="switchTab('create')">
+                        <div class="tab-icon">➕</div>
+                        <div class="tab-label">Create</div>
+                    </div>
+                    <div class="tab" onclick="switchTab('destinations')">
+                        <div class="tab-icon">🌍</div>
+                        <div class="tab-label">Discover</div>
+                    </div>
+                    <div class="tab" onclick="switchTab('profile')">
+                        <div class="tab-icon">👤</div>
+                        <div class="tab-label">Profile</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            // Hide all content
+            document.querySelectorAll('.content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.remove('active');
+            });
+
+            // Show selected content
+            document.getElementById(tab).classList.add('active');
+
+            // Activate tab
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
